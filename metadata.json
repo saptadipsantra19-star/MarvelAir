@@ -1,6 +1,12 @@
 {
-  "name": "Verdant Air",
+  "name": "Marvel Air",
   "description": "An urban air quality, weather, and personal sustainability companion with real-time environmental insights, smart daily planning, indoor air care, and family safety guidance.",
-  "requestFramePermissions": ["geolocation", "microphone", "camera"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
