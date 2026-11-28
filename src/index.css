@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    --surface-canvas: #FAF9F5;
+    --surface-card: #FFFFFF;
+    --surface-subtle: #F2F1EA;
+    --surface-border: #E4E6DC;
+    --ink-primary: #1A241E;
+    --ink-secondary: #4D5E53;
+    --accent-forest: #23533A;
+    --accent-sage: #3E7C59;
+  }
+
+  .dark {
+    --surface-canvas: #0B120E;
+    --surface-card: rgba(24, 37, 30, 0.62);
+    --surface-subtle: rgba(32, 48, 39, 0.58);
+    --surface-border: rgba(138, 198, 162, 0.16);
+    --ink-primary: #F2F6F0;
+    --ink-secondary: #AFC2B6;
+    --accent-forest: #6DC090;
+    --accent-sage: #8CD3A9;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    scroll-behavior: smooth;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Organic cotton-linen subtle paper texture overlay */
+.botanical-canvas {
+  background-color: var(--surface-canvas);
+  background-image:
+    radial-gradient(at 8% 12%, rgba(62, 124, 89, 0.06) 0px, transparent 48%),
+    radial-gradient(at 92% 8%, rgba(122, 166, 120, 0.05) 0px, transparent 44%),
+    radial-gradient(at 80% 88%, rgba(35, 83, 58, 0.04) 0px, transparent 50%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+}
+
+.dark .botanical-canvas {
+  background-color: #0B120E;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 12% 8%, rgba(46, 128, 84, 0.24) 0px, transparent 62%),
+    radial-gradient(ellipse 52% 42% at 88% 18%, rgba(62, 146, 102, 0.18) 0px, transparent 58%),
+    radial-gradient(ellipse 58% 48% at 50% 94%, rgba(30, 94, 62, 0.22) 0px, transparent 62%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+/* Soft organic elevation (Light) & Frosted Botanical Glass (Dark) */
+.organic-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 2px 14px -2px rgba(26, 48, 34, 0.05), 0 1px 3px rgba(26, 48, 34, 0.03);
+}
+
+.dark .organic-card {
+  background: linear-gradient(145deg, rgba(29, 46, 37, 0.64), rgba(16, 26, 21, 0.56));
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(140, 211, 169, 0.16);
+  box-shadow:
+    0 12px 32px -10px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.dark .dark-glass-surface {
+  background: linear-gradient(160deg, rgba(22, 35, 28, 0.78), rgba(13, 21, 17, 0.72));
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-color: rgba(140, 211, 169, 0.16);
+  box-shadow:
+    0 16px 40px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dark .dark-glass-bar {
+  background: rgba(14, 23, 18, 0.72);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-color: rgba(140, 211, 169, 0.14);
+}
+
+/* Accessibility modes */
+html.a11y-font-lg {
+  font-size: 112%;
+}
+
+html.a11y-font-xl {
+  font-size: 124%;
+}
+
+html.a11y-high-contrast {
+  --surface-border: #556B5E;
+  --ink-secondary: #2B3B31;
+}
+
+html.dark.a11y-high-contrast {
+  --surface-border: #68947A;
+  --ink-secondary: #D4E4DA;
+}
+
+html.a11y-dyslexia body {
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+  line-height: 1.75;
+}
+
+html.a11y-reduced-motion *,
+html.a11y-reduced-motion *::before,
+html.a11y-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
