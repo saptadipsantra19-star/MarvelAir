@@ -17,12 +17,23 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const GMP_ATTRIBUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
 
+function readEnvKey(...names: string[]): string {
+  for (const name of names) {
+    const raw = process.env[name];
+    if (typeof raw !== 'string') continue;
+    const cleaned = raw.trim().replace(/^["']|["']$/g, '').trim();
+    if (!cleaned || /^MY_[A-Z0-9_]+$/.test(cleaned)) continue;
+    return cleaned;
+  }
+  return '';
+}
+
 function getMapsApiKey(): string {
-  return process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || '';
+  return readEnvKey('GOOGLE_MAPS_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY', 'MAPS_API_KEY');
 }
 
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = readEnvKey('GEMINI_API_KEY', 'GOOGLE_API_KEY', 'API_KEY');
   if (!apiKey) return null;
   return new GoogleGenAI({
     apiKey,
@@ -633,11 +644,13 @@ app.get('/api/env/snapshot', requireAuth, envLimiter, async (req: AuthedRequest,
     }
   }
 
-  // Real-time public Open-Meteo fallback ONLY if Google Air Quality or Weather returned no coverage
+  // Real-time public Open-Meteo & reverse-geocode fallback ONLY if Google services returned no coverage
+  const defaultCoordLabel = `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`;
+  const needsReverseGeocode = locationName === defaultCoordLabel;
   let omAq: any = null;
   let omWeather: any = null;
-  if (!aqCurrent || !weatherCurrent) {
-    const [omAqRes, omWRes] = await Promise.allSettled([
+  if (!aqCurrent || !weatherCurrent || needsReverseGeocode) {
+    const [omAqRes, omWRes, revGeoRes] = await Promise.allSettled([
       !aqCurrent
         ? fetch(
             `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&current=us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&hourly=us_aqi,pm2_5&forecast_days=2&timezone=auto`,
@@ -648,6 +661,18 @@ app.get('/api/env/snapshot', requireAuth, envLimiter, async (req: AuthedRequest,
             `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m&daily=uv_index_max,temperature_2m_max,temperature_2m_min&timezone=auto`,
           )
         : Promise.resolve(null),
+      needsReverseGeocode
+        ? fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=12`,
+            {
+              headers: {
+                Accept: 'application/json',
+                'Accept-Language': 'en',
+                'User-Agent': 'MarvelAir/1.0 (urban-air-quality-app)',
+              },
+            },
+          )
+        : Promise.resolve(null),
     ]);
 
     if (omAqRes.status === 'fulfilled' && omAqRes.value && omAqRes.value.ok) {
@@ -655,6 +680,29 @@ app.get('/api/env/snapshot', requireAuth, envLimiter, async (req: AuthedRequest,
     }
     if (omWRes.status === 'fulfilled' && omWRes.value && omWRes.value.ok) {
       omWeather = await omWRes.value.json();
+    }
+    if (revGeoRes.status === 'fulfilled' && revGeoRes.value && revGeoRes.value.ok) {
+      try {
+        const rev = await revGeoRes.value.json();
+        const addr = rev?.address || {};
+        const place =
+          addr.city ||
+          addr.town ||
+          addr.village ||
+          addr.suburb ||
+          addr.state_district ||
+          addr.county ||
+          rev?.name ||
+          '';
+        const region = addr.state || addr.country || '';
+        const parts = [place, region].filter((p: string) => typeof p === 'string' && p.trim().length > 0);
+        if (parts.length > 0) {
+          locationName = Array.from(new Set(parts)).join(', ');
+        }
+        if (typeof addr.country_code === 'string' && addr.country_code.length === 2) {
+          regionCode = addr.country_code.toLowerCase();
+        }
+      } catch { /* ignore */ }
     }
   }
 

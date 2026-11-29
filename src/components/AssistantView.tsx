@@ -56,10 +56,15 @@ export function AssistantView({
   const [speakingId, setSpeakingId] = useState<string | null>(null);
 
   const recognitionRef = useRef<any>(null);
-  const scrollEndRef = useRef<HTMLDivElement>(null);
+  const transcriptRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: accessibility.reducedMotion ? 'auto' : 'smooth' });
+    const el = transcriptRef.current;
+    if (!el || messages.length === 0) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: accessibility.reducedMotion ? 'auto' : 'smooth',
+    });
   }, [messages.length, loading, accessibility.reducedMotion]);
 
   useEffect(() => {
@@ -207,7 +212,7 @@ export function AssistantView({
   }
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100vh-11rem)] lg:h-[calc(100vh-8.5rem)] min-h-[520px]">
+    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100dvh-10.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[400px]">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
@@ -250,7 +255,10 @@ export function AssistantView({
       </div>
 
       {/* Chat Transcript Container */}
-      <div className="flex-1 organic-card rounded-3xl p-4 sm:p-6 overflow-y-auto space-y-5">
+      <div
+        ref={transcriptRef}
+        className="flex-1 min-h-0 organic-card rounded-3xl p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-5"
+      >
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-3 py-6">
             <BotanicalLeafMark className="w-11 h-11 mb-3" />
@@ -363,7 +371,6 @@ export function AssistantView({
                 </div>
               </div>
             )}
-            <div ref={scrollEndRef} />
           </>
         )}
       </div>
